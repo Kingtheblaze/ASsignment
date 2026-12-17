@@ -1,4 +1,4 @@
-"""Lightweight web app for Solopreneur OS (Meera's Home Bakery)."""
+"""Senior-grade Web App for Solopreneur OS (Meera's Home Bakery)."""
 
 import json
 import os
@@ -15,187 +15,443 @@ HTML_PAGE = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Solopreneur OS — Meera's Home Bakery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #faf6f0;
-      --card: #ffffff;
-      --ink: #2c1e16;
-      --muted: #6f5b4e;
-      --accent: #b85c38;
-      --accent-soft: #f5e6dc;
-      --border: #e6dad0;
-      --ok: #2e6f40;
-      --warn: #b23b3b;
+      --bg: #f8f4ee;
+      --surface: #ffffff;
+      --surface-alt: #fdfaf6;
+      --ink: #241812;
+      --muted: #705d52;
+      --border: #e7ddd3;
+      --accent: #c05621;
+      --accent-hover: #a24518;
+      --accent-soft: #fae8dc;
+      --ok: #1f6f43;
+      --ok-bg: #e3f4ea;
+      --warn: #b42318;
+      --warn-bg: #fde8e8;
+      --amber: #9a5b13;
+      --amber-bg: #fef3c7;
+      --shadow-sm: 0 1px 2px rgba(36, 24, 18, 0.05);
+      --shadow-md: 0 8px 24px rgba(36, 24, 18, 0.06);
+      --radius: 14px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
+    .topbar {
       background: var(--ink);
       color: #fff;
-      padding: 1.25rem 1.5rem;
+      padding: 1rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 3px solid var(--accent);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
       gap: 0.75rem;
     }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header span { font-size: 0.875rem; color: #e2cfc3; }
-    main {
-      max-width: 1120px;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: "Fraunces", serif;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #d6c5b8;
+    }
+    .topbar-meta {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #e6d7cb;
+    }
+    .pill-dark {
+      background: rgba(255,255,255,0.1);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .layout {
+      max-width: 1360px;
+      margin: 1.75rem auto;
+      padding: 0 1.5rem 3rem;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .sidebar {
+      position: sticky;
+      top: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-md);
+    }
+    @media (max-width: 1024px) {
+      .sidebar { position: static; }
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: "Fraunces", serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .count-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    textarea {
+      width: 100%;
+      min-height: 360px;
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      resize: vertical;
+      transition: border-color 0.15s;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .btn-row {
+      margin-top: 0.85rem;
+      display: flex;
+      gap: 0.6rem;
+    }
+    button {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1.1rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--accent-soft); }
+    .main-col {
       display: grid;
       gap: 1.25rem;
     }
-    .card {
-      background: var(--card);
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.25rem;
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
     }
-    h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
-    textarea {
-      width: 100%;
-      min-height: 210px;
-      padding: 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.875rem;
-      resize: vertical;
-    }
-    .actions {
-      margin-top: 0.75rem;
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 0.6rem 1.1rem;
-      border-radius: 8px;
+    .kpi-label {
+      font-size: 0.78rem;
       font-weight: 600;
-      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
     }
-    button.secondary {
-      background: var(--accent-soft);
+    .kpi-val {
+      margin-top: 0.25rem;
+      font-family: "Fraunces", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
       color: var(--ink);
     }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 0.75rem;
+    .kpi-sub {
+      margin-top: 0.15rem;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
-    .stat {
-      background: var(--bg);
-      padding: 0.9rem;
-      border-radius: 8px;
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
     }
-    .stat .label { font-size: 0.8rem; color: var(--muted); }
-    .stat .val { font-size: 1.35rem; font-weight: 700; }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.875rem;
     }
-    th, td {
+    th {
       text-align: left;
-      padding: 0.6rem 0.5rem;
+      padding: 0.65rem 0.6rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: 0.75rem 0.6rem;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
-    th { color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
     .badge {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      background: var(--accent-soft);
+      white-space: nowrap;
     }
-    .badge.ok { background: #dff2e4; color: var(--ok); }
-    .badge.warn { background: #fbe4e4; color: var(--warn); }
-    .reply-item {
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .baking-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .baking-day {
+      background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.85rem;
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.5rem 0 0.75rem;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .baking-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 0.85rem;
+    }
+    .baking-list li { margin-bottom: 0.3rem; }
+    .reply-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
       margin-bottom: 0.75rem;
-      background: var(--bg);
+      background: var(--surface-alt);
     }
-    .reply-draft {
-      margin-top: 0.4rem;
-      padding: 0.5rem 0.75rem;
+    .reply-card:last-child { margin-bottom: 0; }
+    .reply-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .reply-orig {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0.4rem 0;
+      font-style: italic;
+    }
+    .reply-draft-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
       background: #fff;
-      border-left: 3px solid var(--accent);
-      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.875rem;
     }
+    .copy-btn {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.75rem;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { background: var(--accent-soft); }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Solopreneur OS — Meera's Home Bakery</h1>
-    <span>Bengaluru • Evening WhatsApp Planner</span>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">M</div>
+      <div>
+        <h1>Solopreneur OS</h1>
+        <p>Meera's Home Bakery • Bengaluru</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span class="pill-dark">Max 4.0 kg cake / day</span>
+      <span class="pill-dark">24h notice rule</span>
+      <span class="pill-dark">Free delivery &ge; Rs 1,500</span>
+    </div>
   </header>
-  <main>
-    <section class="card">
-      <h2>WhatsApp Messages</h2>
-      <textarea id="messages">__DEFAULT_MESSAGES__</textarea>
-      <div class="actions">
-        <button onclick="generatePlan()">Generate Plan</button>
-        <button class="secondary" onclick="resetSample()">Reset Sample</button>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="section-head">
+        <h2>WhatsApp Inbox</h2>
+        <span class="count-tag" id="msg-count">0 messages</span>
       </div>
-    </section>
-
-    <section class="stats" id="stats"></section>
-
-    <section class="card">
-      <h2>1. Order Table</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Customer</th><th>Items</th><th>Date</th><th>Pickup / Delivery</th><th>Status</th></tr></thead>
-          <tbody id="orders-body"></tbody>
-        </table>
+      <textarea id="messages" spellcheck="false">__DEFAULT_MESSAGES__</textarea>
+      <div class="btn-row">
+        <button class="btn-primary" id="gen-btn" onclick="generatePlan()">Generate Plan</button>
+        <button class="btn-ghost" onclick="resetSample()">Reset</button>
       </div>
-    </section>
+    </aside>
 
-    <section class="card">
-      <h2>2. Bills &amp; Dues</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Customer</th><th>Items</th><th>Discount</th><th>Delivery</th><th>Total</th><th>Paid</th><th>Due</th></tr></thead>
-          <tbody id="bills-body"></tbody>
-        </table>
-      </div>
-    </section>
+    <main class="main-col">
+      <section class="kpi-grid" id="stats"></section>
 
-    <section class="card">
-      <h2>3. Baking Plan (Max 4 kg cake/day)</h2>
-      <div id="baking-body"></div>
-    </section>
+      <section class="card">
+        <div class="section-head">
+          <h2>1. Order Table</h2>
+          <span class="count-tag" id="order-count">0 orders</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Customer</th><th>Items</th><th>Date</th><th>Fulfillment</th><th>Status</th></tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
 
-    <section class="card">
-      <h2>4. Replies Needed</h2>
-      <div id="replies-body"></div>
-    </section>
-  </main>
+      <section class="card">
+        <div class="section-head">
+          <h2>2. Bills &amp; Dues</h2>
+          <span class="count-tag">10% off repeat customers</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Customer</th><th>Items</th><th>Discount</th><th>Delivery</th><th>Total</th><th>Paid</th><th>Due</th></tr>
+            </thead>
+            <tbody id="bills-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>3. Baking Plan</h2>
+          <span class="count-tag">Daily 4.0 kg limit</span>
+        </div>
+        <div class="baking-grid" id="baking-body"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>4. Replies Needed</h2>
+          <span class="count-tag" id="reply-count">0 drafts</span>
+        </div>
+        <div id="replies-body"></div>
+      </section>
+    </main>
+  </div>
 
   <script>
     const SAMPLE = document.getElementById("messages").value;
+
     function resetSample() {
       document.getElementById("messages").value = SAMPLE;
       generatePlan();
     }
+
+    function statusBadge(status) {
+      if (status === "Confirmed") return `<span class="badge badge-ok">Confirmed</span>`;
+      if (status === "Needs Clarification") return `<span class="badge badge-amber">${status}</span>`;
+      return `<span class="badge badge-warn">${status}</span>`;
+    }
+
+    function copyReply(btn, text) {
+      navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    }
+
     async function generatePlan() {
+      const btn = document.getElementById("gen-btn");
+      btn.textContent = "Generating...";
       const text = document.getElementById("messages").value;
+      const lines = text.split("\\n").filter(l => l.trim().length > 0).length;
+      document.getElementById("msg-count").textContent = `${lines} messages`;
+
       const res = await fetch("/api/plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -203,49 +459,94 @@ HTML_PAGE = """<!DOCTYPE html>
       });
       const data = await res.json();
       render(data);
+      btn.textContent = "Generate Plan";
     }
+
     function render(data) {
+      document.getElementById("order-count").textContent = `${data.orders.length} orders`;
+      document.getElementById("reply-count").textContent = `${data.replies.length} drafts`;
+
       document.getElementById("stats").innerHTML = `
-        <div class="stat"><div class="label">Total Revenue</div><div class="val">Rs ${data.total_revenue.toLocaleString()}</div></div>
-        <div class="stat"><div class="label">Advance Paid</div><div class="val">Rs ${data.total_paid.toLocaleString()}</div></div>
-        <div class="stat"><div class="label">Amount Due</div><div class="val">Rs ${data.total_due.toLocaleString()}</div></div>
-        <div class="stat"><div class="label">Replies Needed</div><div class="val">${data.replies.length}</div></div>
+        <div class="kpi">
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-val">Rs ${data.total_revenue.toLocaleString()}</div>
+          <div class="kpi-sub">Confirmed orders</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Advance Paid</div>
+          <div class="kpi-val">Rs ${data.total_paid.toLocaleString()}</div>
+          <div class="kpi-sub">Received on GPay/UPI</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Amount Due</div>
+          <div class="kpi-val">Rs ${data.total_due.toLocaleString()}</div>
+          <div class="kpi-sub">To collect on delivery/pickup</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Replies Needed</div>
+          <div class="kpi-val">${data.replies.length}</div>
+          <div class="kpi-sub">Drafts ready to send</div>
+        </div>
       `;
+
       document.getElementById("orders-body").innerHTML = data.orders.map(o => `
         <tr>
           <td><strong>${o.customer}</strong></td>
-          <td>${o.items.length ? o.items.join(", ") : "-"}</td>
+          <td>${o.items.length ? o.items.join("<br>") : "<span style='color:var(--muted)'>Pending details</span>"}</td>
           <td>${o.delivery_date}</td>
-          <td>${o.fulfillment}</td>
-          <td><span class="badge ${o.status === 'Confirmed' ? 'ok' : 'warn'}">${o.status}</span></td>
+          <td><span class="badge badge-neutral">${o.fulfillment}</span></td>
+          <td>${statusBadge(o.status)}</td>
         </tr>
       `).join("");
+
       document.getElementById("bills-body").innerHTML = data.bills.map(b => `
         <tr>
           <td><strong>${b.customer}</strong></td>
-          <td>Rs ${b.items_subtotal}</td>
-          <td>-Rs ${b.discount}</td>
-          <td>Rs ${b.delivery_fee}</td>
-          <td><strong>Rs ${b.total}</strong></td>
-          <td>Rs ${b.paid}</td>
-          <td><strong>Rs ${b.due}</strong></td>
+          <td>Rs ${b.items_subtotal.toLocaleString()}</td>
+          <td>${b.discount > 0 ? `<span class="badge badge-ok">-Rs ${b.discount.toLocaleString()}</span>` : "Rs 0"}</td>
+          <td>${b.delivery_fee === 0 ? `<span class="badge badge-ok">Free</span>` : `Rs ${b.delivery_fee}`}</td>
+          <td><strong>Rs ${b.total.toLocaleString()}</strong></td>
+          <td>Rs ${b.paid.toLocaleString()}</td>
+          <td><strong>Rs ${b.due.toLocaleString()}</strong></td>
         </tr>
       `).join("");
-      document.getElementById("baking-body").innerHTML = data.baking_plan.map(d => `
-        <div style="margin-bottom:0.75rem;">
-          <strong>${d.date_label}</strong> —
-          <span class="badge ${d.within_limit ? 'ok' : 'warn'}">${d.total_cake_kg} / ${d.limit_kg} kg cake (${d.within_limit ? 'OK' : 'OVER LIMIT'})</span>
-          <ul>${d.orders.map(o => `<li><strong>${o.customer}</strong>: ${o.items.join(", ")}</li>`).join("")}</ul>
-        </div>
-      `).join("");
-      document.getElementById("replies-body").innerHTML = data.replies.map(r => `
-        <div class="reply-item">
-          <div><strong>${r.customer}</strong> (${r.time}) — <span class="badge">${r.reason}</span></div>
-          <div style="font-size:0.85rem;color:var(--muted);margin-top:0.25rem;">"${r.original_message}"</div>
-          <div class="reply-draft">${r.draft_reply}</div>
+
+      document.getElementById("baking-body").innerHTML = data.baking_plan.map(d => {
+        const pct = Math.min(100, Math.round((d.total_cake_kg / d.limit_kg) * 100));
+        const fillCol = d.within_limit ? "var(--ok)" : "var(--warn)";
+        return `
+          <div class="baking-day">
+            <div class="section-head" style="margin-bottom:0.25rem;">
+              <strong>${d.date_label}</strong>
+              <span class="badge ${d.within_limit ? 'badge-ok' : 'badge-warn'}">
+                ${d.total_cake_kg} / ${d.limit_kg} kg
+              </span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;background:${fillCol};"></div>
+            </div>
+            <ul class="baking-list">
+              ${d.orders.map(o => `<li><strong>${o.customer}</strong>: ${o.items.join(", ")}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("replies-body").innerHTML = data.replies.map((r, idx) => `
+        <div class="reply-card">
+          <div class="reply-top">
+            <div><strong>${r.customer}</strong> <span style="color:var(--muted);font-size:0.8rem;">at ${r.time}</span></div>
+            <span class="badge badge-amber">${r.reason}</span>
+          </div>
+          <div class="reply-orig">"${r.original_message}"</div>
+          <div class="reply-draft-box">
+            <span>${r.draft_reply}</span>
+            <button class="copy-btn" data-idx="${idx}" onclick="copyReply(this, this.previousElementSibling.textContent)">Copy</button>
+          </div>
         </div>
       `).join("");
     }
+
     generatePlan();
   </script>
 </body>
