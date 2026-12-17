@@ -351,7 +351,10 @@ def process_messages(raw_text: str, base_date: Optional[date] = None) -> PlanRes
                 )
             else:
                 reason = "Customer inquiry"
-                draft = f"Hi {customer}! Thanks for reaching out. Currently my menu is regular (non-gluten-free), but let me know if you'd like to try anything from the standard menu!"
+                if "gluten free" in t_lower:
+                    draft = f"Hi {customer}! Thanks for reaching out. Currently my menu is regular (non-gluten-free), but let me know if you'd like to try anything from the standard menu!"
+                else:
+                    draft = f"Hi {customer}! Thanks for reaching out. Currently I only offer items from my standard menu, but let me know if you'd like to order any of those!"
             replies.append(
                 ReplyItem(
                     customer=customer,
@@ -500,3 +503,4 @@ def format_plan_text(plan: PlanResult) -> str:
         lines.append(f"  Draft: \"{r.draft_reply}\"")
 
     return "\n".join(lines)
+

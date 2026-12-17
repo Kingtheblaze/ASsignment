@@ -392,12 +392,13 @@ HTML_PAGE = """<!DOCTYPE html>
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
       border-radius: 8px;
       padding: 0.65rem 0.85rem;
       font-size: 0.875rem;
+      color: var(--ink);
     }
     .copy-btn {
       padding: 0.35rem 0.7rem;
