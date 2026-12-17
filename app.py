@@ -20,24 +20,43 @@ HTML_PAGE = """<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8f4ee;
+      --bg: #f6f2eb;
       --surface: #ffffff;
-      --surface-alt: #fdfaf6;
-      --ink: #241812;
-      --muted: #705d52;
-      --border: #e7ddd3;
-      --accent: #c05621;
-      --accent-hover: #a24518;
-      --accent-soft: #fae8dc;
-      --ok: #1f6f43;
-      --ok-bg: #e3f4ea;
-      --warn: #b42318;
-      --warn-bg: #fde8e8;
-      --amber: #9a5b13;
+      --surface-alt: #faf7f2;
+      --ink: #1e1510;
+      --muted: #6e5d53;
+      --border: #e5dbd0;
+      --accent: #c25520;
+      --accent-hover: #a34315;
+      --accent-soft: #fae7dc;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b91c1c;
+      --warn-bg: #fee2e2;
+      --amber: #b45309;
       --amber-bg: #fef3c7;
-      --shadow-sm: 0 1px 2px rgba(36, 24, 18, 0.05);
-      --shadow-md: 0 8px 24px rgba(36, 24, 18, 0.06);
-      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(30, 21, 16, 0.06);
+      --shadow-md: 0 12px 32px rgba(30, 21, 16, 0.08);
+      --radius: 16px;
+    }
+    [data-theme="dark"] {
+      --bg: #110e0c;
+      --surface: #1b1613;
+      --surface-alt: #241d19;
+      --ink: #f5efe9;
+      --muted: #a8998f;
+      --border: #2f2621;
+      --accent: #e06d38;
+      --accent-hover: #f07d48;
+      --accent-soft: rgba(224, 109, 56, 0.16);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --warn: #f87171;
+      --warn-bg: rgba(248, 113, 113, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
     * { box-sizing: border-box; }
     body {
@@ -46,18 +65,23 @@ HTML_PAGE = """<!DOCTYPE html>
       background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
       -webkit-font-smoothing: antialiased;
     }
     .topbar {
-      background: var(--ink);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(24, 17, 13, 0.92);
+      backdrop-filter: blur(12px);
       color: #fff;
-      padding: 1rem 2rem;
+      padding: 0.9rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
-      border-bottom: 3px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
     }
     .brand {
       display: flex;
@@ -91,6 +115,49 @@ HTML_PAGE = """<!DOCTYPE html>
       align-items: center;
       font-size: 0.8rem;
       color: #e6d7cb;
+    }
+    .theme-btn {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.22); }
+    .filter-row {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .kpi:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
     .pill-dark {
       background: rgba(255,255,255,0.1);
@@ -357,6 +424,7 @@ HTML_PAGE = """<!DOCTYPE html>
       <span class="pill-dark">Max 4.0 kg cake / day</span>
       <span class="pill-dark">24h notice rule</span>
       <span class="pill-dark">Free delivery &ge; Rs 1,500</span>
+      <button class="theme-btn" id="theme-toggle" onclick="toggleTheme()">🌙 Dark</button>
     </div>
   </header>
 
@@ -379,7 +447,12 @@ HTML_PAGE = """<!DOCTYPE html>
       <section class="card">
         <div class="section-head">
           <h2>1. Order Table</h2>
-          <span class="count-tag" id="order-count">0 orders</span>
+          <div class="filter-row" id="order-filters">
+            <button class="filter-pill active" onclick="setFilter('All', this)">All</button>
+            <button class="filter-pill" onclick="setFilter('Confirmed', this)">Confirmed</button>
+            <button class="filter-pill" onclick="setFilter('Needs Clarification', this)">Action Needed</button>
+            <button class="filter-pill" onclick="setFilter('Cancelled', this)">Cancelled</button>
+          </div>
         </div>
         <div style="overflow-x:auto;">
           <table>
@@ -426,6 +499,29 @@ HTML_PAGE = """<!DOCTYPE html>
 
   <script>
     const SAMPLE = document.getElementById("messages").value;
+    let lastData = null;
+    let activeFilter = "All";
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("solopreneur-theme", theme);
+      const btn = document.getElementById("theme-toggle");
+      if (btn) btn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    }
+
+    function toggleTheme() {
+      const curr = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(curr === "dark" ? "light" : "dark");
+    }
+
+    applyTheme(localStorage.getItem("solopreneur-theme") || "light");
+
+    function setFilter(filter, btn) {
+      activeFilter = filter;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      if (lastData) renderOrders(lastData.orders);
+    }
 
     function resetSample() {
       document.getElementById("messages").value = SAMPLE;
@@ -462,8 +558,23 @@ HTML_PAGE = """<!DOCTYPE html>
       btn.textContent = "Generate Plan";
     }
 
+    function renderOrders(orders) {
+      const filtered = activeFilter === "All"
+        ? orders
+        : orders.filter(o => o.status === activeFilter);
+      document.getElementById("orders-body").innerHTML = filtered.map(o => `
+        <tr>
+          <td><strong>${o.customer}</strong></td>
+          <td>${o.items.length ? o.items.join("<br>") : "<span style='color:var(--muted)'>Pending details</span>"}</td>
+          <td>${o.delivery_date}</td>
+          <td><span class="badge badge-neutral">${o.fulfillment}</span></td>
+          <td>${statusBadge(o.status)}</td>
+        </tr>
+      `).join("");
+    }
+
     function render(data) {
-      document.getElementById("order-count").textContent = `${data.orders.length} orders`;
+      lastData = data;
       document.getElementById("reply-count").textContent = `${data.replies.length} drafts`;
 
       document.getElementById("stats").innerHTML = `
@@ -489,15 +600,7 @@ HTML_PAGE = """<!DOCTYPE html>
         </div>
       `;
 
-      document.getElementById("orders-body").innerHTML = data.orders.map(o => `
-        <tr>
-          <td><strong>${o.customer}</strong></td>
-          <td>${o.items.length ? o.items.join("<br>") : "<span style='color:var(--muted)'>Pending details</span>"}</td>
-          <td>${o.delivery_date}</td>
-          <td><span class="badge badge-neutral">${o.fulfillment}</span></td>
-          <td>${statusBadge(o.status)}</td>
-        </tr>
-      `).join("");
+      renderOrders(data.orders);
 
       document.getElementById("bills-body").innerHTML = data.bills.map(b => `
         <tr>
