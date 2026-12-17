@@ -53,6 +53,7 @@ class Order:
     is_delivery: bool = False
     status: str = "Confirmed"  # Confirmed, Cancelled, Rejected (Same-day), Needs Clarification
     paid_amount: float = 0.0
+    paid_full: bool = False
     notes: str = ""
     raw_messages: List[str] = field(default_factory=list)
 
@@ -238,10 +239,10 @@ def _extract_items(text: str) -> List[OrderItem]:
             )
         )
 
-    # Cupcakes
-    m_cupcake = re.search(r"(\d+)\s*cupcake", t)
+    # Cupcakes (supports "12 cupcakes" or "cupcakes 12")
+    m_cupcake = re.search(r"(\d+)\s*cupcake|cupcakes?\s*(\d+)", t)
     if m_cupcake:
-        qty = int(m_cupcake.group(1))
+        qty = int(m_cupcake.group(1) or m_cupcake.group(2))
         items.append(
             OrderItem(
                 name="Cupcake",
@@ -314,6 +315,12 @@ def process_messages(raw_text: str, base_date: Optional[date] = None) -> PlanRes
             continue
 
         # 2. Payment update
+        if "paid full" in t_lower or "full amount" in t_lower:
+            if cust_key in orders_by_customer:
+                orders_by_customer[cust_key].paid_full = True
+                orders_by_customer[cust_key].raw_messages.append(raw_line.strip())
+            continue
+
         m_paid = re.search(r"paid\s*(?:rs\.?\s*)?(\d+)", t_lower)
         if m_paid:
             amount = float(m_paid.group(1))
@@ -322,8 +329,8 @@ def process_messages(raw_text: str, base_date: Optional[date] = None) -> PlanRes
                 orders_by_customer[cust_key].raw_messages.append(raw_line.strip())
             continue
 
-        # 3. Modification (e.g. "make the cupcakes 12 not 6")
-        if ("make the" in t_lower or "change" in t_lower or "not " in t_lower) and cust_key in orders_by_customer:
+        # 3. Modification (e.g. "make the cupcakes 12 not 6" or "make it 2 kg instead?")
+        if ("make " in t_lower or "change" in t_lower or "not " in t_lower or "instead" in t_lower) and cust_key in orders_by_customer:
             existing = orders_by_customer[cust_key]
             new_items = _extract_items(text)
             if new_items:
@@ -337,6 +344,15 @@ def process_messages(raw_text: str, base_date: Optional[date] = None) -> PlanRes
                     if not replaced:
                         existing.items.append(ni)
                 existing.raw_messages.append(raw_line.strip())
+                continue
+            new_kg = _word_to_kg(text)
+            if new_kg is not None:
+                for ei in existing.items:
+                    if ei.category == "cake":
+                        ei.quantity = new_kg
+                        ei.total_price = round(new_kg * ei.unit_price, 2)
+                        existing.raw_messages.append(raw_line.strip())
+                        break
                 continue
 
         # 4. Inquiry / Ambiguous order
@@ -425,7 +441,8 @@ def process_messages(raw_text: str, base_date: Optional[date] = None) -> PlanRes
             else 0.0
         )
         total = round(items_after_discount + delivery_fee, 2)
-        due = round(total - order.paid_amount, 2)
+        paid = total if order.paid_full else order.paid_amount
+        due = round(total - paid, 2)
 
         bills.append(
             Bill(
@@ -435,13 +452,13 @@ def process_messages(raw_text: str, base_date: Optional[date] = None) -> PlanRes
                 items_after_discount=items_after_discount,
                 delivery_fee=delivery_fee,
                 total=total,
-                paid=order.paid_amount,
+                paid=paid,
                 due=due,
                 status=order.status,
             )
         )
         total_revenue += total
-        total_paid += order.paid_amount
+        total_paid += paid
         total_due += due
 
     # Compute Baking Plan grouped by date
