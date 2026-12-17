@@ -1,0 +1,39 @@
+================================================================
+SOLOPRENEUR OS — AI CHAT & BUILD HISTORY
+Repository: https://github.com/Kingtheblaze/ASsignment.git
+================================================================
+
+[USER]
+Provided the "Solopreneur OS" Capstone Life - Campus AI Challenge brief for Meera's Home Bakery (Bengaluru), excluding the MBA note, and asked to build it in a new folder and push to https://github.com/Kingtheblaze/ASsignment.git.
+
+[ASSISTANT]
+- Designed and built `solopreneur-os/` with:
+  - `bakery_os/engine.py`: WhatsApp message parser, pricing engine, repeat-customer 10% discount (Anjali, Farhan, Kavya), cupcake box-of-6 optimization, delivery fee logic (Rs 80, free >= Rs 1,500), 24h notice rule, 4 kg/day cake limit check, cancellation/modification/deduplication/payment handling, and draft replies.
+  - `app.py`: Zero-dependency Python web server + interactive dashboard.
+  - `cli.py`: Re-runnable CLI runner.
+  - `data/sample_messages.txt`, `README.md`, `.env.example`.
+- Initialized git and pushed to `https://github.com/Kingtheblaze/ASsignment.git`.
+
+[USER]
+Asked how to run, then requested a senior-developer-level UI upgrade + Dark Mode switch.
+
+[ASSISTANT]
+- Upgraded `app.py` with Fraunces + Plus Jakarta Sans + JetBrains Mono typography, 2-column sticky WhatsApp Inbox + Dashboard layout, KPI cards, Baking Plan capacity progress bars, one-click Copy buttons for draft replies, Dark Mode toggle (`localStorage`), and Order Status filter pills.
+- Pushed to GitHub.
+
+[USER]
+Tested with new messages and uploaded screenshots catching:
+1. Dark mode contrast issue on `.reply-draft-box` (`#fff` background with light text).
+2. Hardcoded `"non-gluten-free"` reply for Kabir's `"Do you have sugar free brownies?"`.
+3. Live update messages 13-15:
+   - `13. 17:00 Imran: Can you make it 2 kg instead?`
+   - `14. 17:20 Neha: 1 kg choco truffle tomorrow pls, delivery JP Nagar`
+   - `15. 17:45 Rohit: Paid full amount`
+   Plus Rohit's `make the cupcakes 12 not 6` not matching numbers after `"cupcakes"`.
+
+[ASSISTANT]
+- Fixed `.reply-draft-box` dark mode contrast in `app.py`.
+- Generalized non-gluten-free inquiry replies in `bakery_os/engine.py`.
+- Fixed cupcake count regex (`(\d+)\s*cupcake|cupcakes?\s*(\d+)`), cake weight modification (`make it 2 kg instead`), and full payment parsing (`Paid full amount`).
+- Committed and pushed all fixes to GitHub.
+================================================================
